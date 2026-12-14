@@ -1,0 +1,1281 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BidGuard AI – GeM Bid Compliance Assistant</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+    body {
+        font-family: Inter, Arial, sans-serif;
+        background: #f8fafc;
+    }
+
+    .glass {
+        background: rgba(255,255,255,.88);
+        backdrop-filter: blur(12px);
+    }
+
+    .card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        box-shadow: 0 5px 20px rgba(15,23,42,.05);
+    }
+
+    .hidden-page {
+        display:none;
+    }
+
+    .nav-btn.active {
+        background:#eef2ff;
+        color:#4f46e5;
+        font-weight:600;
+    }
+
+    .status-pass {
+        background:#dcfce7;
+        color:#166534;
+    }
+
+    .status-fail {
+        background:#fee2e2;
+        color:#991b1b;
+    }
+
+    .status-review {
+        background:#fef3c7;
+        color:#92400e;
+    }
+
+    .status-pending {
+        background:#e0e7ff;
+        color:#3730a3;
+    }
+
+    .modal-bg {
+        background:rgba(15,23,42,.45);
+    }
+</style>
+</head>
+
+<body class="text-slate-800">
+
+<!-- ================= COMMON NAVBAR ================= -->
+
+<header class="bg-white border-b sticky top-0 z-40">
+<div class="max-w-7xl mx-auto px-5 py-4 flex justify-between items-center">
+
+    <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+            <i data-lucide="shield-check"></i>
+        </div>
+
+        <div>
+            <h1 class="font-bold text-xl">BidGuard AI</h1>
+            <p class="text-xs text-slate-500">
+                AI-Powered GeM Bid Compliance Assistant
+            </p>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+        <button onclick="showPage('common')" class="px-4 py-2 rounded-lg hover:bg-slate-100">
+            Common Dashboard
+        </button>
+
+        <button onclick="showPage('login')" class="px-4 py-2 bg-indigo-600 text-white rounded-lg">
+            Login
+        </button>
+    </div>
+
+</div>
+</header>
+
+
+<!-- ================= COMMON DASHBOARD ================= -->
+
+<section id="commonPage">
+
+<div class="max-w-7xl mx-auto px-5 py-8">
+
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h2 class="text-3xl font-bold">Tender Dashboard</h2>
+            <p class="text-slate-500 mt-1">
+                Shared tender information for Government and Companies
+            </p>
+        </div>
+
+        <div class="card px-4 py-3">
+            <p class="text-xs text-slate-500">System Time</p>
+            <p id="clock" class="font-bold"></p>
+        </div>
+    </div>
+
+
+    <!-- STATS -->
+
+    <div class="grid md:grid-cols-4 gap-5 mb-8">
+
+        <div class="card p-5">
+            <p class="text-sm text-slate-500">Available Tenders</p>
+            <p id="commonTenderCount" class="text-3xl font-bold mt-2">0</p>
+        </div>
+
+        <div class="card p-5">
+            <p class="text-sm text-slate-500">Ongoing Tenders</p>
+            <p id="ongoingCount" class="text-3xl font-bold mt-2">0</p>
+        </div>
+
+        <div class="card p-5">
+            <p class="text-sm text-slate-500">Participating Companies</p>
+            <p id="companyCount" class="text-3xl font-bold mt-2">0</p>
+        </div>
+
+        <div class="card p-5">
+            <p class="text-sm text-slate-500">Finalized Results</p>
+            <p id="finalizedCount" class="text-3xl font-bold mt-2">0</p>
+        </div>
+
+    </div>
+
+
+    <!-- TENDER LIST -->
+
+    <div class="card overflow-hidden">
+
+        <div class="p-6 border-b">
+            <h3 class="text-xl font-bold">Available & Ongoing Tenders</h3>
+        </div>
+
+        <div id="commonTenderList" class="divide-y"></div>
+
+    </div>
+
+</div>
+
+</section>
+
+
+<!-- ================= LOGIN ================= -->
+
+<section id="loginPage" class="hidden-page">
+
+<div class="min-h-[80vh] flex items-center justify-center px-5">
+
+<div class="card w-full max-w-md p-8">
+
+    <div class="text-center mb-7">
+        <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl mx-auto flex items-center justify-center">
+            <i data-lucide="lock"></i>
+        </div>
+
+        <h2 class="text-2xl font-bold mt-4">Secure Login</h2>
+        <p class="text-sm text-slate-500">
+            Select your access type
+        </p>
+    </div>
+
+
+    <div class="grid grid-cols-2 gap-3 mb-5">
+
+        <button onclick="selectRole('government')" id="govRole"
+            class="role-btn border rounded-xl p-4">
+            <i data-lucide="landmark" class="mx-auto mb-2"></i>
+            Government
+        </button>
+
+        <button onclick="selectRole('company')" id="companyRole"
+            class="role-btn border rounded-xl p-4">
+            <i data-lucide="building-2" class="mx-auto mb-2"></i>
+            Company
+        </button>
+
+    </div>
+
+
+    <input id="loginEmail"
+        class="w-full border rounded-xl px-4 py-3 mb-3"
+        placeholder="Email ID">
+
+    <input id="loginPassword"
+        type="password"
+        class="w-full border rounded-xl px-4 py-3 mb-5"
+        placeholder="Password">
+
+    <button onclick="login()"
+        class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold">
+        Login
+    </button>
+
+    <button onclick="showPage('common')"
+        class="w-full mt-3 text-sm text-slate-500">
+        ← Back to Common Dashboard
+    </button>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ================= GOVERNMENT DASHBOARD ================= -->
+
+<section id="governmentPage" class="hidden-page">
+
+<div class="max-w-7xl mx-auto px-5 py-8">
+
+<div class="flex justify-between items-center mb-8">
+
+<div>
+    <p class="text-indigo-600 font-semibold text-sm">GOVERNMENT PORTAL</p>
+    <h2 class="text-3xl font-bold">Government Control Dashboard</h2>
+    <p class="text-slate-500">
+        Manage tenders, analyze bids and finalize results
+    </p>
+</div>
+
+<button onclick="logout()"
+class="border px-4 py-2 rounded-lg">
+Logout
+</button>
+
+</div>
+
+
+<!-- GOVERNMENT STATS -->
+
+<div class="grid md:grid-cols-5 gap-4 mb-8">
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">Total Tenders</p>
+<p id="govTenderCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">Participating Companies</p>
+<p id="govCompanyCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">AI Reviews</p>
+<p id="reviewCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">Resubmissions</p>
+<p id="resubmitCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">Finalized</p>
+<p id="govFinalizedCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+</div>
+
+
+<!-- CREATE TENDER -->
+
+<div class="card p-6 mb-8">
+
+<div class="flex justify-between items-center mb-5">
+<h3 class="text-xl font-bold">Create New Tender</h3>
+</div>
+
+<div class="grid md:grid-cols-2 gap-4">
+
+<input id="tenderTitle"
+class="border rounded-xl px-4 py-3"
+placeholder="Tender Title">
+
+<input id="tenderValue"
+type="number"
+class="border rounded-xl px-4 py-3"
+placeholder="Tender Value ₹">
+
+<input id="tenderEmd"
+type="number"
+class="border rounded-xl px-4 py-3"
+placeholder="EMD / Bid Security ₹">
+
+<div>
+<label class="text-sm text-slate-500">Document Submission Deadline</label>
+<input id="documentDeadline"
+type="datetime-local"
+class="w-full border rounded-xl px-4 py-3 mt-1">
+</div>
+
+<div>
+<label class="text-sm text-slate-500">Tender Participation Deadline</label>
+<input id="participationDeadline"
+type="datetime-local"
+class="w-full border rounded-xl px-4 py-3 mt-1">
+</div>
+
+<textarea id="tenderDescription"
+class="border rounded-xl px-4 py-3 md:col-span-2"
+placeholder="Tender Description"></textarea>
+
+</div>
+
+
+<div class="mt-5">
+
+<h4 class="font-semibold mb-1">Requirements</h4>
+<p class="text-sm text-slate-500 mb-3">Add both product/technical requirements and company eligibility requirements.</p>
+
+<div id="requirementInputs"></div>
+
+<button onclick="addRequirement()"
+class="border px-4 py-2 rounded-lg mt-3">
++ Add Requirement
+</button>
+
+</div>
+
+
+<button onclick="createTender()"
+class="mt-6 bg-indigo-600 text-white px-6 py-3 rounded-xl font-semibold">
+Create & Publish Tender
+</button>
+
+</div>
+
+
+<!-- GOVERNMENT TENDERS -->
+
+<div class="card overflow-hidden">
+
+<div class="p-6 border-b">
+<h3 class="text-xl font-bold">Tender Management</h3>
+</div>
+
+<div id="govTenderList"></div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ================= COMPANY DASHBOARD ================= -->
+
+<section id="companyPage" class="hidden-page">
+
+<div class="max-w-7xl mx-auto px-5 py-8">
+
+<div class="flex justify-between items-center mb-8">
+
+<div>
+<p class="text-indigo-600 font-semibold text-sm">COMPANY PORTAL</p>
+<h2 class="text-3xl font-bold">Company Dashboard</h2>
+<p id="loggedCompany" class="text-slate-500"></p>
+</div>
+
+<button onclick="logout()"
+class="border px-4 py-2 rounded-lg">
+Logout
+</button>
+
+</div>
+
+
+<div class="grid md:grid-cols-4 gap-4 mb-8">
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">Available Tenders</p>
+<p id="companyTenderCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">My Bids</p>
+<p id="myBidCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">Resubmission Needed</p>
+<p id="myResubmitCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+<div class="card p-5">
+<p class="text-sm text-slate-500">Selected</p>
+<p id="mySelectedCount" class="text-2xl font-bold mt-2">0</p>
+</div>
+
+</div>
+
+
+<div class="card overflow-hidden">
+
+<div class="p-6 border-b">
+<h3 class="text-xl font-bold">Available Tenders</h3>
+</div>
+
+<div id="companyTenderList"></div>
+
+</div>
+
+
+<div class="card mt-8 overflow-hidden">
+
+<div class="p-6 border-b">
+<h3 class="text-xl font-bold">My Participations</h3>
+</div>
+
+<div id="myBidsList"></div>
+
+</div>
+
+</div>
+
+</section>
+
+
+<!-- ================= TENDER DETAILS MODAL ================= -->
+
+<div id="tenderModal"
+class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-5">
+
+<div class="bg-white rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-auto">
+
+<div class="p-6 border-b flex justify-between">
+<h2 id="modalTitle" class="text-2xl font-bold"></h2>
+<button onclick="closeModal()">✕</button>
+</div>
+
+<div id="modalContent" class="p-6"></div>
+
+</div>
+</div>
+
+
+<!-- ================= BID MODAL ================= -->
+
+<div id="bidModal"
+class="fixed inset-0 modal-bg hidden items-center justify-center z-50 p-5">
+
+<div class="bg-white rounded-2xl w-full max-w-xl">
+
+<div class="p-6 border-b flex justify-between">
+<h2 class="text-xl font-bold">Participate in Tender</h2>
+<button onclick="closeBidModal()">✕</button>
+</div>
+
+<div class="p-6">
+
+<input id="bidAmount"
+type="number"
+class="w-full border rounded-xl px-4 py-3 mb-4"
+placeholder="Enter Bid Amount ₹">
+
+<label class="font-semibold">Upload Documents</label>
+
+<p class="text-sm text-slate-500 mb-3">
+You can upload multiple documents.
+</p>
+
+<input id="bidDocuments"
+type="file"
+multiple
+class="w-full border rounded-xl p-3">
+
+<div id="selectedFiles" class="text-sm mt-3"></div>
+
+<button onclick="submitBid()"
+class="w-full bg-indigo-600 text-white py-3 rounded-xl mt-5 font-semibold">
+Submit Bid
+</button>
+
+</div>
+
+</div>
+</div>
+
+
+<script>
+// ============================================================
+// BidGuard AI - Backend Connected Frontend
+// Backend: Node.js + Express at http://localhost:5000
+// ============================================================
+
+const API = ""; // Same server, so no CORS URL is needed.
+
+let role = "";
+let selectedTenderId = null;
+let tenders = [];
+let bids = [];
+let currentUser = null;
+
+// -------------------- API helper --------------------
+async function api(url, options = {}) {
+    const response = await fetch(API + url, options);
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(data.message || "Server request failed");
+    }
+
+    return data;
+}
+
+// -------------------- Load data from backend --------------------
+async function loadData() {
+    try {
+        const common = await api("/api/common/dashboard");
+        tenders = common.tenders || [];
+
+        const bidsResponse = await api("/api/government/dashboard");
+        bids = bidsResponse.bids || [];
+
+        renderAll();
+    } catch (error) {
+        console.error(error);
+        alert("Cannot connect to the backend. Make sure npm start is running.");
+    }
+}
+
+// -------------------- Page navigation --------------------
+function showPage(page) {
+    document.getElementById("commonPage").classList.add("hidden-page");
+    document.getElementById("loginPage").classList.add("hidden-page");
+    document.getElementById("governmentPage").classList.add("hidden-page");
+    document.getElementById("companyPage").classList.add("hidden-page");
+
+    if (page === "common") document.getElementById("commonPage").classList.remove("hidden-page");
+    if (page === "login") document.getElementById("loginPage").classList.remove("hidden-page");
+    if (page === "government") document.getElementById("governmentPage").classList.remove("hidden-page");
+    if (page === "company") document.getElementById("companyPage").classList.remove("hidden-page");
+
+    renderAll();
+}
+
+// -------------------- Role --------------------
+function selectRole(selected) {
+    role = selected;
+
+    document.getElementById("govRole").classList.remove("bg-indigo-100", "border-indigo-500");
+    document.getElementById("companyRole").classList.remove("bg-indigo-100", "border-indigo-500");
+
+    if (role === "government") {
+        document.getElementById("govRole").classList.add("bg-indigo-100", "border-indigo-500");
+    } else {
+        document.getElementById("companyRole").classList.add("bg-indigo-100", "border-indigo-500");
+    }
+}
+
+// -------------------- Login --------------------
+async function login() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value.trim();
+
+    if (!email || !password || !role) {
+        alert("Please select Government or Company and enter email/password.");
+        return;
+    }
+
+    try {
+        let result;
+
+        // For this prototype, create the account automatically if it does not exist.
+        // This avoids needing a separate registration page.
+        try {
+            result = await api("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, role })
+            });
+        } catch (loginError) {
+            await api("/api/auth/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    name: role === "government" ? "Government Officer" : email.split("@")[0],
+                    email,
+                    password,
+                    role
+                })
+            });
+
+            result = await api("/api/auth/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password, role })
+            });
+        }
+
+        currentUser = result.user;
+        localStorage.setItem("bg_logged_email", email);
+        localStorage.setItem("bg_logged_role", role);
+
+        await loadData();
+
+        if (role === "government") {
+            showPage("government");
+        } else {
+            document.getElementById("loggedCompany").innerText = "Logged in as: " + email;
+            showPage("company");
+        }
+    } catch (error) {
+        console.error(error);
+        alert(error.message);
+    }
+}
+
+// -------------------- Logout --------------------
+function logout() {
+    currentUser = null;
+    localStorage.removeItem("bg_logged_email");
+    localStorage.removeItem("bg_logged_role");
+    showPage("common");
+}
+
+// -------------------- Clock --------------------
+function updateClock() {
+    document.getElementById("clock").innerText = new Date().toLocaleString();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// -------------------- Requirements --------------------
+function addRequirement(value = "", category = "Product / Technical") {
+    const div = document.createElement("div");
+    div.className = "grid md:grid-cols-[190px_1fr_auto] gap-2 mb-2 items-center p-2 bg-slate-50 rounded-xl";
+    div.innerHTML = `
+        <select class="requirement-category border rounded-xl px-3 py-3 bg-white">
+            <option ${category === "Product / Technical" ? "selected" : ""}>Product / Technical</option>
+            <option ${category === "Company Eligibility" ? "selected" : ""}>Company Eligibility</option>
+            <option ${category === "Production / Delivery" ? "selected" : ""}>Production / Delivery</option>
+            <option ${category === "Legal / Compliance" ? "selected" : ""}>Legal / Compliance</option>
+            <option ${category === "Financial" ? "selected" : ""}>Financial</option>
+        </select>
+        <input class="requirement-input border rounded-xl px-4 py-3 bg-white"
+               placeholder="Example: Experience ≥ 5 years / RAM ≥ 16 GB / Complete production within 30 days" value="${escapeHtml(value)}">
+        <button onclick="this.parentElement.remove()"
+                class="px-4 py-3 rounded-xl border text-red-500 bg-white">✕</button>
+    `;
+    document.getElementById("requirementInputs").appendChild(div);
+}
+
+// -------------------- Create tender --------------------
+async function createTender() {
+    const title = document.getElementById("tenderTitle").value.trim();
+
+    if (!title) {
+        alert("Enter tender title.");
+        return;
+    }
+
+    const requirementRows = [...document.querySelectorAll("#requirementInputs > div")];
+    const requirements = requirementRows
+        .map(row => {
+            const category = row.querySelector(".requirement-category")?.value || "Product / Technical";
+            const text = row.querySelector(".requirement-input")?.value.trim() || "";
+            return text ? `${category}: ${text}` : "";
+        })
+        .filter(Boolean);
+
+    if (requirements.length === 0) {
+        alert("Add at least one requirement.");
+        return;
+    }
+
+    try {
+        await api("/api/government/tenders", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title,
+                description: document.getElementById("tenderDescription").value,
+                tenderValue: Number(document.getElementById("tenderValue").value) || 0,
+                emd: Number(document.getElementById("tenderEmd").value) || 0,
+                submissionDeadline: document.getElementById("documentDeadline").value,
+                participationDeadline: document.getElementById("participationDeadline").value,
+                requirements,
+                createdBy: localStorage.getItem("bg_logged_email") || "Government"
+            })
+        });
+
+        alert("Tender created and published successfully.");
+
+        document.getElementById("tenderTitle").value = "";
+        document.getElementById("tenderValue").value = "";
+        document.getElementById("tenderEmd").value = "";
+        document.getElementById("tenderDescription").value = "";
+        document.getElementById("documentDeadline").value = "";
+        document.getElementById("participationDeadline").value = "";
+        document.getElementById("requirementInputs").innerHTML = "";
+
+        await loadData();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// -------------------- Common dashboard --------------------
+function renderCommon() {
+    const allBids = bids;
+    document.getElementById("commonTenderCount").innerText = tenders.length;
+    document.getElementById("ongoingCount").innerText = tenders.filter(t => t.status === "OPEN").length;
+    document.getElementById("companyCount").innerText = new Set(allBids.map(b => b.companyEmail)).size;
+    document.getElementById("finalizedCount").innerText = tenders.filter(t => t.status === "FINALIZED").length;
+
+    let html = "";
+
+    tenders.forEach(t => {
+        const participants = allBids.filter(b => b.tenderId === t.id);
+
+        html += `
+            <div class="p-6 hover:bg-slate-50">
+                <div class="flex justify-between gap-5 flex-wrap">
+                    <div class="flex-1">
+                        <div class="flex gap-2 items-center">
+                            <h4 class="text-lg font-bold">${escapeHtml(t.title)}</h4>
+                            <span class="px-2 py-1 text-xs rounded-full ${t.status === "FINALIZED" ? "status-pass" : "status-pending"}">
+                                ${escapeHtml(t.status || "OPEN")}
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-500 mt-1">Tender ID: ${escapeHtml(t.id)}</p>
+                        <p class="mt-3">${escapeHtml(t.description || "No description provided.")}</p>
+                        <div class="flex gap-5 mt-4 text-sm flex-wrap">
+                            <span>💰 ₹${Number(t.tenderValue || t.value || 0).toLocaleString()}</span>
+                            <span>💵 EMD ₹${Number(t.emd || 0).toLocaleString()}</span>
+                            <span>🏢 ${participants.length} Participating</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 items-start">
+                        <button onclick="viewTender('${t.id}')" class="border px-4 py-2 rounded-lg">View Details</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("commonTenderList").innerHTML =
+        html || `<div class="p-8 text-center text-slate-500">No tenders available.</div>`;
+}
+
+// -------------------- View tender --------------------
+function viewTender(id) {
+    const t = tenders.find(x => x.id === id);
+    if (!t) return;
+
+    selectedTenderId = id;
+    const participants = bids.filter(b => b.tenderId === id);
+
+    document.getElementById("modalTitle").innerText = t.title;
+
+    const reqs = t.requirements || [];
+
+    const html = `
+        <div class="space-y-5">
+            <div>
+                <p class="text-sm text-slate-500">Tender ID</p>
+                <p class="font-semibold">${escapeHtml(t.id)}</p>
+            </div>
+            <div>
+                <p class="text-sm text-slate-500">Description</p>
+                <p>${escapeHtml(t.description || "Not provided")}</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div class="p-4 bg-slate-50 rounded-xl">
+                    <p class="text-sm text-slate-500">Tender Value</p>
+                    <p class="font-bold">₹${Number(t.tenderValue || t.value || 0).toLocaleString()}</p>
+                </div>
+                <div class="p-4 bg-slate-50 rounded-xl">
+                    <p class="text-sm text-slate-500">EMD</p>
+                    <p class="font-bold">₹${Number(t.emd || 0).toLocaleString()}</p>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm text-slate-500">Document Submission Deadline</p>
+                    <p class="font-semibold">${formatDate(t.submissionDeadline || t.documentDeadline)}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-slate-500">Tender Participation Deadline</p>
+                    <p class="font-semibold">${formatDate(t.participationDeadline)}</p>
+                </div>
+            </div>
+            <div>
+                <h3 class="font-bold mb-3">Government Requirements</h3>
+                <div class="space-y-2">
+                    ${reqs.map((r, i) => `
+                        <div class="flex gap-3 p-3 bg-slate-50 rounded-lg">
+                            <span class="w-6 h-6 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center text-sm">${i + 1}</span>
+                            <span>${escapeHtml(r)}</span>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+            <div>
+                <h3 class="font-bold mb-3">Participating Companies (${participants.length})</h3>
+                ${participants.length ? participants.map(b => `
+                    <div class="border rounded-xl p-4 mb-2 flex justify-between">
+                        <div>
+                            <p class="font-semibold">${escapeHtml(b.companyName || b.companyEmail)}</p>
+                            <p class="text-sm text-slate-500">Bid: ₹${Number(b.bidAmount || b.amount || 0).toLocaleString()}</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full text-xs ${statusClass(b.finalStatus || b.humanStatus || b.aiStatus)}">
+                            ${escapeHtml(b.finalStatus || b.humanStatus || b.aiStatus || "PENDING")}
+                        </span>
+                    </div>
+                `).join("") : `<p class="text-slate-500">No companies have participated yet.</p>`}
+            </div>
+            ${t.status === "FINALIZED" ? `
+                <div class="p-5 bg-green-50 border border-green-200 rounded-xl">
+                    <h3 class="font-bold text-green-800">🏆 Final Tender Result</h3>
+                    <p class="mt-2">${t.finalResult?.winner?.companyName ? "Selected Company: <b>" + escapeHtml(t.finalResult.winner.companyName) + "</b>" : "Result published."}</p>
+                </div>
+            ` : ""}
+        </div>
+    `;
+
+    document.getElementById("modalContent").innerHTML = html;
+    document.getElementById("tenderModal").classList.remove("hidden");
+    document.getElementById("tenderModal").classList.add("flex");
+}
+
+// -------------------- Company dashboard --------------------
+async function renderCompany() {
+    const email = localStorage.getItem("bg_logged_email");
+    if (!email) return;
+
+    let myBids = bids.filter(b => (b.companyEmail || "").toLowerCase() === email.toLowerCase());
+
+    // If government dashboard data has not been refreshed, fetch company bids directly.
+    try {
+        const result = await api("/api/company/" + encodeURIComponent(email) + "/bids");
+        myBids = result.bids || [];
+        bids = bids.filter(b => (b.companyEmail || "").toLowerCase() !== email.toLowerCase());
+        bids.push(...myBids);
+    } catch (_) {}
+
+    document.getElementById("companyTenderCount").innerText = tenders.length;
+    document.getElementById("myBidCount").innerText = myBids.length;
+    document.getElementById("myResubmitCount").innerText = myBids.filter(b => b.finalStatus === "RESUBMISSION_REQUIRED" || b.humanStatus === "RESUBMISSION_REQUIRED").length;
+    document.getElementById("mySelectedCount").innerText = myBids.filter(b => b.finalStatus === "SELECTED").length;
+
+    let tenderHTML = "";
+
+    tenders.forEach(t => {
+        const participated = myBids.some(b => b.tenderId === t.id);
+
+        tenderHTML += `
+            <div class="p-6 border-b">
+                <div class="flex justify-between gap-4 flex-wrap">
+                    <div>
+                        <h4 class="font-bold text-lg">${escapeHtml(t.title)}</h4>
+                        <p class="text-sm text-slate-500">${escapeHtml(t.id)}</p>
+                        <p class="text-sm mt-2">📅 Documents: ${formatDate(t.submissionDeadline || t.documentDeadline)}</p>
+                        <p class="text-sm">⏰ Participation: ${formatDate(t.participationDeadline)}</p>
+                    </div>
+                    <div>
+                        ${participated ?
+                            `<span class="px-3 py-2 rounded-lg status-pass text-sm">Already Participating</span>` :
+                            `<button onclick="openBid('${t.id}')" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Participate</button>`}
+                        <button onclick="viewTender('${t.id}')" class="border px-4 py-2 rounded-lg ml-2">Details</button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("companyTenderList").innerHTML =
+        tenderHTML || `<div class="p-8 text-center text-slate-500">No tenders available.</div>`;
+
+    let bidHTML = "";
+
+    myBids.forEach(b => {
+        const t = tenders.find(x => x.id === b.tenderId);
+        const status = b.finalStatus || b.humanStatus || b.aiStatus || "PENDING";
+        bidHTML += `
+            <div class="p-6 border-b">
+                <div class="flex justify-between flex-wrap gap-4">
+                    <div>
+                        <h4 class="font-bold">${escapeHtml(t ? t.title : "Tender")}</h4>
+                        <p class="text-sm text-slate-500">Bid Amount: ₹${Number(b.bidAmount || 0).toLocaleString()}</p>
+                        <p class="text-sm text-slate-500">Documents: ${(b.documents || []).length}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="px-3 py-2 rounded-full text-xs ${statusClass(status)}">${escapeHtml(status)}</span>
+                    </div>
+                </div>
+                ${b.aiReason || b.humanComment ? `
+                    <div class="mt-4 p-4 bg-amber-50 rounded-xl text-sm">
+                        <b>Verification Note:</b> ${escapeHtml(b.humanComment || b.aiReason)}
+                    </div>
+                ` : ""}
+                ${(b.finalStatus === "RESUBMISSION_REQUIRED" || b.humanStatus === "RESUBMISSION_REQUIRED") ? `
+                    <button onclick="openResubmit('${b.id}')" class="mt-3 border border-indigo-500 text-indigo-600 px-3 py-2 rounded-lg">
+                        Re-upload Documents
+                    </button>
+                ` : ""}
+            </div>
+        `;
+    });
+
+    document.getElementById("myBidsList").innerHTML =
+        bidHTML || `<div class="p-8 text-center text-slate-500">No bids yet.</div>`;
+}
+
+// -------------------- Open bid --------------------
+function openBid(id) {
+    selectedTenderId = id;
+    document.getElementById("bidAmount").value = "";
+    document.getElementById("bidDocuments").value = "";
+    document.getElementById("selectedFiles").innerHTML = "";
+    document.getElementById("bidModal").classList.remove("hidden");
+    document.getElementById("bidModal").classList.add("flex");
+}
+
+document.getElementById("bidDocuments").addEventListener("change", function () {
+    const files = [...this.files];
+    document.getElementById("selectedFiles").innerHTML = files.length
+        ? files.map(f => `📄 ${escapeHtml(f.name)}`).join("<br>")
+        : "No documents selected.";
+});
+
+// -------------------- Submit bid to backend --------------------
+async function submitBid() {
+    const email = localStorage.getItem("bg_logged_email");
+    const tender = tenders.find(t => t.id === selectedTenderId);
+    const amount = Number(document.getElementById("bidAmount").value);
+    const files = [...document.getElementById("bidDocuments").files];
+
+    if (!amount) {
+        alert("Enter bid amount.");
+        return;
+    }
+
+    if (files.length === 0) {
+        alert("Upload at least one document.");
+        return;
+    }
+
+    if (!tender) {
+        alert("Tender not found.");
+        return;
+    }
+
+    const already = bids.some(
+        b => b.tenderId === selectedTenderId &&
+             (b.companyEmail || "").toLowerCase() === email.toLowerCase()
+    );
+
+    if (already) {
+        alert("You have already participated in this tender.");
+        return;
+    }
+
+    try {
+        const formData = new FormData();
+        formData.append("tenderId", selectedTenderId);
+        formData.append("companyName", email.split("@")[0]);
+        formData.append("companyEmail", email);
+        formData.append("bidAmount", amount);
+        formData.append("emd", tender.emd || 0);
+
+        files.forEach(file => formData.append("documents", file));
+
+        await api("/api/company/bids", {
+            method: "POST",
+            body: formData
+        });
+
+        closeBidModal();
+        alert("Bid submitted successfully. AI analysis is now ready for human verification.");
+        await loadData();
+        renderAll();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// -------------------- Resubmission --------------------
+async function openResubmit(bidId) {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.multiple = true;
+
+    input.onchange = async function () {
+        const files = [...input.files];
+        if (files.length === 0) return;
+
+        try {
+            const formData = new FormData();
+            files.forEach(file => formData.append("documents", file));
+
+            await api("/api/company/resubmit/" + bidId, {
+                method: "POST",
+                body: formData
+            });
+
+            alert("Updated documents submitted successfully.");
+            await loadData();
+            renderAll();
+        } catch (error) {
+            alert(error.message);
+        }
+    };
+
+    input.click();
+}
+
+// -------------------- Government dashboard --------------------
+function renderGovernment() {
+    document.getElementById("govTenderCount").innerText = tenders.length;
+    document.getElementById("govCompanyCount").innerText = new Set(bids.map(b => b.companyEmail)).size;
+    document.getElementById("reviewCount").innerText = bids.filter(b => b.aiStatus === "REVIEW" && b.humanStatus === "PENDING").length;
+    document.getElementById("resubmitCount").innerText = bids.filter(b => b.humanStatus === "RESUBMISSION_REQUIRED" || b.finalStatus === "RESUBMISSION_REQUIRED").length;
+    document.getElementById("govFinalizedCount").innerText = tenders.filter(t => t.status === "FINALIZED").length;
+
+    let html = "";
+
+    tenders.forEach(t => {
+        const participants = bids.filter(b => b.tenderId === t.id);
+
+        html += `
+            <div class="border-b p-6">
+                <div class="flex justify-between flex-wrap gap-4">
+                    <div>
+                        <h3 class="text-lg font-bold">${escapeHtml(t.title)}</h3>
+                        <p class="text-sm text-slate-500">${escapeHtml(t.id)}</p>
+                        <p class="text-sm mt-2">🏢 ${participants.length} companies participating</p>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="viewGovernmentTender('${t.id}')" class="border px-4 py-2 rounded-lg">Analyze / Verify</button>
+                        ${t.status === "FINALIZED" ? `<span class="px-4 py-2 rounded-lg status-pass">FINALIZED</span>` : ""}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    document.getElementById("govTenderList").innerHTML =
+        html || `<div class="p-8 text-center text-slate-500">No tenders created yet.</div>`;
+}
+
+// -------------------- Government verification --------------------
+function viewGovernmentTender(tenderId) {
+    const t = tenders.find(x => x.id === tenderId);
+    if (!t) return;
+
+    const participants = bids.filter(b => b.tenderId === tenderId);
+    document.getElementById("modalTitle").innerText = "Government Verification – " + t.title;
+
+    let html = `
+        <div>
+            <div class="p-4 bg-indigo-50 rounded-xl mb-5">
+                <h3 class="font-bold">Tender Requirements</h3>
+                ${(t.requirements || []).map(r => `<p class="text-sm mt-2">✓ ${escapeHtml(r)}</p>`).join("")}
+            </div>
+            <h3 class="font-bold mb-3">Participating Companies</h3>
+    `;
+
+    if (participants.length === 0) {
+        html += `<p class="text-slate-500">No participating companies yet.</p>`;
+    } else {
+        participants.forEach(b => {
+            const status = b.finalStatus || b.humanStatus || b.aiStatus || "PENDING";
+
+            html += `
+                <div class="border rounded-xl p-5 mb-4">
+                    <div class="flex justify-between gap-4 flex-wrap">
+                        <div>
+                            <h4 class="font-bold">${escapeHtml(b.companyName || b.companyEmail)}</h4>
+                            <p class="text-sm text-slate-500">Bid Amount: ₹${Number(b.bidAmount || 0).toLocaleString()}</p>
+                            <p class="text-sm text-slate-500">Documents: ${(b.documents || []).length}</p>
+                        </div>
+                        <span class="px-3 py-2 rounded-full text-xs ${statusClass(status)}">${escapeHtml(status)}</span>
+                    </div>
+
+                    <div class="mt-4 bg-slate-50 p-4 rounded-xl">
+                        <p class="font-semibold text-sm">AI Analysis</p>
+                        <p class="text-sm mt-2">Score: ${Number(b.complianceScore || 0)}%</p>
+                        <p class="text-sm mt-2">${escapeHtml(b.aiReason || "No analysis available.")}</p>
+                    </div>
+
+                    ${b.humanStatus === "PENDING" && b.aiStatus === "REVIEW" ? `
+                        <div class="flex gap-2 mt-4 flex-wrap">
+                            <button onclick="verifyBid('${b.id}','approve')" class="bg-green-600 text-white px-4 py-2 rounded-lg">Approve</button>
+                            <button onclick="verifyBid('${b.id}','reject')" class="bg-red-600 text-white px-4 py-2 rounded-lg">Reject</button>
+                            <button onclick="verifyBid('${b.id}','resubmit')" class="border border-amber-500 text-amber-700 px-4 py-2 rounded-lg">Request Resubmission</button>
+                        </div>
+                    ` : ""}
+
+                    ${b.humanStatus === "APPROVED" ? `<div class="mt-4 p-3 status-pass rounded-lg">Human verification completed successfully.</div>` : ""}
+                    ${b.humanStatus === "REJECTED" ? `<div class="mt-4 p-3 status-fail rounded-lg">Bid rejected after human verification.</div>` : ""}
+                    ${b.humanStatus === "RESUBMISSION_REQUIRED" ? `<div class="mt-4 p-3 status-review rounded-lg">Waiting for corrected documents from the company.</div>` : ""}
+                </div>
+            `;
+        });
+    }
+
+    const confirmed = participants
+        .filter(b => b.humanStatus === "APPROVED" || b.finalStatus === "APPROVED")
+        .sort((a, b) => {
+            const scoreDiff = Number(b.complianceScore || 0) - Number(a.complianceScore || 0);
+            if (scoreDiff !== 0) return scoreDiff;
+            return Number(a.bidAmount || 0) - Number(b.bidAmount || 0);
+        });
+
+    if (confirmed.length) {
+        const topCompanies = confirmed.slice(0, 10);
+        html += `
+            <div class="mt-6 p-5 bg-indigo-50 border border-indigo-100 rounded-xl">
+                <div class="flex justify-between items-center gap-3 flex-wrap">
+                    <div>
+                        <h3 class="font-bold text-indigo-900">🏆 AI-Analysed & Confirmed Companies</h3>
+                        <p class="text-sm text-indigo-700 mt-1">Top ${Math.min(10, topCompanies.length)} confirmed companies, ranked by compliance score and bid amount.</p>
+                    </div>
+                    <span class="text-xs px-3 py-1 rounded-full bg-white text-indigo-700 border">TOP ${Math.min(10, topCompanies.length)}</span>
+                </div>
+                <div class="mt-4 space-y-2">
+                    ${topCompanies.map((b, i) => `
+                        <div class="bg-white rounded-lg p-3 flex justify-between items-center gap-3">
+                            <div class="flex items-center gap-3">
+                                <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center text-sm font-bold">${i + 1}</span>
+                                <div>
+                                    <p class="font-semibold">${escapeHtml(b.companyName || b.companyEmail)}</p>
+                                    <p class="text-xs text-slate-500">Bid: ₹${Number(b.bidAmount || 0).toLocaleString()}</p>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs status-pass">${Number(b.complianceScore || 0)}% CONFIRMED</span>
+                        </div>
+                    `).join("")}
+                </div>
+            </div>
+        `;
+    }
+
+    if (t.status !== "FINALIZED" && confirmed.length) {
+        html += `
+            <button onclick="finalizeTender('${t.id}')" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-semibold mt-3">
+                Finalize Tender & Publish Result
+            </button>
+        `;
+    }
+
+    if (t.status === "FINALIZED") {
+        const winner = t.finalResult?.winner?.companyName || "Selected company";
+        html += `
+            <div class="mt-5 p-5 bg-green-50 border border-green-200 rounded-xl">
+                <h3 class="font-bold text-green-800">🏆 Final Tender Result</h3>
+                <p class="mt-2">Winner: <b>${escapeHtml(winner)}</b></p>
+                <p class="text-sm mt-2">The final result is now visible on the Common Dashboard.</p>
+            </div>
+        `;
+    }
+
+    html += `</div>`;
+    document.getElementById("modalContent").innerHTML = html;
+    document.getElementById("tenderModal").classList.remove("hidden");
+    document.getElementById("tenderModal").classList.add("flex");
+}
+
+// -------------------- Human verification --------------------
+async function verifyBid(bidId, decision) {
+    try {
+        await api("/api/government/verify/" + bidId, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                decision,
+                comment: decision === "approve"
+                    ? "Evidence approved by government officer."
+                    : decision === "reject"
+                        ? "Bid rejected during human verification."
+                        : "Please upload clearer or corrected supporting documents."
+            })
+        });
+
+        alert("Verification updated successfully.");
+        await loadData();
+
+        if (selectedTenderId) viewGovernmentTender(selectedTenderId);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// -------------------- Finalize tender --------------------
+async function finalizeTender(tenderId) {
+    if (!confirm("Finalize this tender and publish the result?")) return;
+
+    try {
+        await api("/api/government/finalize/" + tenderId, {
+            method: "POST"
+        });
+
+        alert("Tender finalized successfully. Result published to Common Dashboard.");
+        closeModal();
+        await loadData();
+        renderAll();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// -------------------- Helpers --------------------
+function statusClass(status) {
+    if (status === "APPROVED" || status === "SELECTED" || status === "VERIFIED") return "status-pass";
+    if (status === "REJECTED" || status === "FAIL" || status === "NOT_SELECTED") return "status-fail";
+    if (status === "HUMAN VERIFICATION NEEDED" || status === "RESUBMISSION REQUIRED" || status === "RESUBMISSION_REQUIRED" || status === "REVIEW") return "status-review";
+    return "status-pending";
+}
+
+function formatDate(value) {
+    if (!value) return "Not specified";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return value;
+    return date.toLocaleString();
+}
+
+function escapeHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function closeModal() {
+    document.getElementById("tenderModal").classList.add("hidden");
+    document.getElementById("tenderModal").classList.remove("flex");
+}
+
+function closeBidModal() {
+    document.getElementById("bidModal").classList.add("hidden");
+    document.getElementById("bidModal").classList.remove("flex");
+}
+
+// -------------------- Render --------------------
+function renderAll() {
+    renderCommon();
+    renderGovernment();
+
+    // Don't await this function here; it fetches company-specific bids when needed.
+    if (localStorage.getItem("bg_logged_role") === "company") {
+        renderCompany();
+    }
+
+    if (window.lucide) lucide.createIcons();
+}
+
+// -------------------- Start --------------------
+showPage("common");
+loadData();
+</script>
+
+</body>
+</html>
+```

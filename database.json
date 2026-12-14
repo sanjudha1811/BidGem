@@ -1,0 +1,148 @@
+{
+  "users": [
+    {
+      "id": "c573c9df-305b-47cd-b440-ed825bc93612",
+      "name": "Government Officer",
+      "email": "government@demo.com",
+      "password": "123",
+      "role": "government",
+      "createdAt": "2026-09-11T01:22:09.258Z"
+    },
+    {
+      "id": "d19ae355-dc03-46f1-88a2-15102ef82673",
+      "name": "com1",
+      "email": "com1@demo.com",
+      "password": "123",
+      "role": "company",
+      "createdAt": "2026-09-11T01:31:39.590Z"
+    },
+    {
+      "id": "51ee19ab-864f-4c07-b672-43a7d50fa330",
+      "name": "Government Officer",
+      "email": "gov@demo.com",
+      "password": "123",
+      "role": "government",
+      "createdAt": "2026-09-11T01:32:54.276Z"
+    },
+    {
+      "id": "d490a083-5f2e-4a14-a500-f98534117543",
+      "name": "comp2",
+      "email": "comp2@demo.com",
+      "password": "123",
+      "role": "company",
+      "createdAt": "2026-09-11T01:33:57.598Z"
+    },
+    {
+      "id": "c8e98338-797c-40c1-97ae-c33e030a630b",
+      "name": "nnt",
+      "email": "nnt@demo.com",
+      "password": "123",
+      "role": "company",
+      "createdAt": "2026-09-11T03:46:28.250Z"
+    }
+  ],
+  "tenders": [
+    {
+      "id": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "title": "supply of laptop",
+      "description": "The Government invites bids from eligible companies for the supply and installation of 500 laptops for government offices. The bidder must satisfy the specified technical product requirements, company eligibility requirements, production and delivery requirements, financial requirements, and applicable legal/compliance conditions. All supporting documents must be submitted along with the bid for verification.",
+      "tenderValue": 10000000,
+      "emd": 50000,
+      "submissionDeadline": "2026-10-11T06:53",
+      "participationDeadline": "2026-09-29T08:55",
+      "requirements": [
+        "Product / Technical: RAM — ≥ 16 GB",
+        "Product / Technical: Storage — ≥ 512 GB SSD",
+        "Product / Technical: Warranty — ≥ 3 Years",
+        "Product / Technical: Quantity — ≥ 500 Units",
+        "Company Eligibility: Company Experience — ≥ 5 Years",
+        "Company Eligibility: Similar Projects Completed — ≥ 3",
+        "Company Eligibility: Projects Annual Turnover — ≥ ₹1 Crore"
+      ],
+      "createdBy": "government@demo.com",
+      "status": "OPEN",
+      "createdAt": "2026-09-11T01:30:48.267Z"
+    }
+  ],
+  "bids": [
+    {
+      "id": "d43b0f2c-9f11-4806-a777-5a84c3fd76b6",
+      "tenderId": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "companyName": "com1",
+      "companyEmail": "com1@demo.com",
+      "bidAmount": 100000,
+      "emd": 50000,
+      "documents": [
+        "67119b48-40e9-47e0-9097-5cc7faedb46a"
+      ],
+      "aiStatus": "FAIL",
+      "complianceScore": 50,
+      "aiReason": "Required documents are missing. Company must resubmit.",
+      "humanStatus": "PENDING",
+      "finalStatus": "PENDING",
+      "submittedAt": "2026-09-11T01:32:12.816Z"
+    },
+    {
+      "id": "826cac91-7f99-4880-8d26-b96adacfb3ce",
+      "tenderId": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "companyName": "comp2",
+      "companyEmail": "comp2@demo.com",
+      "bidAmount": 5000000,
+      "emd": 50000,
+      "documents": [
+        "8b59ba8f-c0e5-4ddc-bf54-2b78adc976c3"
+      ],
+      "aiStatus": "FAIL",
+      "complianceScore": 50,
+      "aiReason": "Required documents are missing. Company must resubmit.",
+      "humanStatus": "PENDING",
+      "finalStatus": "PENDING",
+      "submittedAt": "2026-09-11T01:34:35.168Z"
+    }
+  ],
+  "documents": [
+    {
+      "id": "67119b48-40e9-47e0-9097-5cc7faedb46a",
+      "tenderId": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "originalName": "Screenshot (93).png",
+      "filename": "1789090332806-ed9bf6be-c460-4aae-916d-ff93db613567.png",
+      "path": "C:\\Users\\MY\\Backend\\Bid_Gem\\uploads\\1789090332806-ed9bf6be-c460-4aae-916d-ff93db613567.png",
+      "uploadedAt": "2026-09-11T01:32:12.816Z",
+      "status": "UPLOADED"
+    },
+    {
+      "id": "8b59ba8f-c0e5-4ddc-bf54-2b78adc976c3",
+      "tenderId": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "originalName": "Screenshot (9).png",
+      "filename": "1789090475163-91153e1b-347b-4195-93bf-733f61bb1a15.png",
+      "path": "C:\\Users\\MY\\Backend\\Bid_Gem\\uploads\\1789090475163-91153e1b-347b-4195-93bf-733f61bb1a15.png",
+      "uploadedAt": "2026-09-11T01:34:35.168Z",
+      "status": "UPLOADED"
+    }
+  ],
+  "reports": [],
+  "auditLogs": [
+    {
+      "id": "2f63d393-830f-4afe-92b3-57df04d1d4d0",
+      "action": "TENDER_CREATED",
+      "tenderId": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "createdAt": "2026-09-11T01:30:48.267Z"
+    },
+    {
+      "id": "7d5b66e6-3b09-45b4-a400-039deaf82665",
+      "action": "BID_SUBMITTED",
+      "tenderId": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "bidId": "d43b0f2c-9f11-4806-a777-5a84c3fd76b6",
+      "companyEmail": "com1@demo.com",
+      "createdAt": "2026-09-11T01:32:12.816Z"
+    },
+    {
+      "id": "92ec56d7-8499-4437-bb19-4798cd9795d6",
+      "action": "BID_SUBMITTED",
+      "tenderId": "8c7c4265-06d9-4262-90e0-e4d3fd9662cb",
+      "bidId": "826cac91-7f99-4880-8d26-b96adacfb3ce",
+      "companyEmail": "comp2@demo.com",
+      "createdAt": "2026-09-11T01:34:35.168Z"
+    }
+  ]
+}
